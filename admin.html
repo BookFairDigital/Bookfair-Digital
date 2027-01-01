@@ -51,6 +51,7 @@ input,select,textarea{width:auto;height:38px;border-radius:9px;border:1px solid 
   <nav class="nav">
     <button class="tab-btn active" data-tab="dashboard"><span class="dot"></span>Dashboard</button>
     <button class="tab-btn" data-tab="students"><span class="dot"></span>Student Management</button>
+    <button class="tab-btn" data-tab="teachers"><span class="dot"></span>Teacher Requests</button>
     <button class="tab-btn" data-tab="orders"><span class="dot"></span>Online Orders</button>
     <button class="tab-btn" data-tab="books"><span class="dot"></span>Books</button>
     <button class="tab-btn" data-tab="import"><span class="dot"></span>Excel Import</button>
@@ -115,6 +116,14 @@ input,select,textarea{width:auto;height:38px;border-radius:9px;border:1px solid 
       <button class="btn danger" id="deleteBook03" type="button">Delete All Book 03 Students</button>
       <button class="btn danger" id="deleteBookG6" type="button">Delete All Grade 6 Students</button>
     </div>
+  </div>
+</section>
+
+
+<section class="view" id="view-teachers">
+  <div class="topline"><div><div class="eyebrow">TEACHER ONBOARDING</div><h1>Teacher Requests</h1><p class="subtitle">New teachers who requested access. Verify on WhatsApp first, then approve.</p></div><div class="actions"><button class="btn" id="refreshTeachersBtn" type="button">↻ Refresh</button></div></div>
+  <div class="panel"><div class="panel-head"><div><div class="panel-title">Access Requests</div><div class="panel-sub" id="teacherReqCount">Loading…</div></div></div>
+    <div class="table-wrap"><table><thead><tr><th>NAME</th><th>SCHOOL</th><th>DISTRICT</th><th>GRADE / SUBJECT</th><th>WHATSAPP</th><th>EMAIL</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody id="teacherReqRows"></tbody></table><div id="teacherReqEmpty" class="empty" style="display:none">No teacher requests yet.</div></div>
   </div>
 </section>
 
@@ -194,7 +203,7 @@ document.getElementById("adminLogout")?.addEventListener("click",async()=>{
 });
 </script>
 
-<script type="module" src="admin-orders.js?v=19"></script>
+<script type="module" src="admin-orders.js?v=20"></script>
 <script src="google-orders-admin.js?v=2"></script>
 <script type="module" src="admin-management.js?v=1"></script>
 </body>
