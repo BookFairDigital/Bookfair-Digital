@@ -108,6 +108,16 @@ input,select,textarea{width:auto;height:38px;border-radius:9px;border:1px solid 
     </div>
     <div id="g6Status" style="padding:0 22px 22px;color:#71869a;font-size:12px;line-height:1.7">Usernames G60500 to G61000, each with an easy 6-number password for Grade 6 students to type. After generating, download the Excel file and give each student their username and password. Keep the Excel file secure.</div>
   </div>
+
+  <div class="panel" style="margin-bottom:18px"><div class="panel-head"><div><div class="panel-title">Grade 6 Activity Videos</div><div class="panel-sub">පළමු වාරය · ජීවන දැක්ම — paste a YouTube or MP4 link for each activity. Students can play, download button is hidden.</div></div></div>
+    <div style="padding:22px;display:grid;gap:14px">
+      <div class="field" style="margin:0"><label>ක්‍රියාකාරකම 01 - ස්වයං කුසලතා හා දුර්වලතා අනාවරණය</label><input id="g6Video1" type="url" placeholder="YouTube / MP4 link"></div>
+      <div class="field" style="margin:0"><label>ක්‍රියාකාරකම 02 - සිහින දැක්ම, සැලසුම් කර ගැනීම</label><input id="g6Video2" type="url" placeholder="YouTube / MP4 link"></div>
+      <div class="field" style="margin:0"><label>ක්‍රියාකාරකම 03 - ගැටලු හඳුනා ගෙන විසඳීම</label><input id="g6Video3" type="url" placeholder="YouTube / MP4 link"></div>
+      <div><button class="btn primary" id="g6VideoSaveBtn" type="button">Save Activity Videos</button>
+      <span id="g6VideoStatus" style="color:#71869a;font-size:12px;margin-left:10px"></span></div>
+    </div>
+  </div>
   <div class="panel"><div class="panel-head"><div><div class="panel-title">Student Database</div><div class="panel-sub">Exact Excel usernames and passwords are preserved.</div></div><div class="filters"><input id="search" type="search" placeholder="Search username, name, district…"><select id="bookFilter"><option value="all">All Books</option><option value="01">Book 01</option><option value="02">Book 02</option><option value="03">Book 03</option><option value="G6">Grade 6</option></select><select id="registrationFilter"><option value="all">All Registration</option><option value="registered">Registered</option><option value="pending">Pending</option></select></div></div>
     <div class="table-wrap"><table><thead><tr><th>USERNAME</th><th>PASSWORD</th><th>ASSIGNED BOOK</th><th>FULL NAME</th><th>DISTRICT</th><th>CONTACT</th><th>REGISTRATION</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody id="rows"></tbody></table><div id="empty" class="empty" style="display:none">No students found.</div></div>
     <div class="student-bulk-actions">
@@ -203,7 +213,7 @@ document.getElementById("adminLogout")?.addEventListener("click",async()=>{
 });
 </script>
 
-<script type="module" src="admin-orders.js?v=21"></script>
+<script type="module" src="admin-orders.js?v=22"></script>
 <script src="google-orders-admin.js?v=2"></script>
 <script type="module" src="admin-management.js?v=1"></script>
 </body>

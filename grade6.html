@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="si"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>06 ශ්‍රේණිය | BookFair Digital</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:linear-gradient(160deg,#071525,#0d2944 55%,#123a5c);color:#f8fafc;min-height:100vh}
+.wrap{max-width:980px;margin:0 auto;padding:26px 16px 54px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;gap:12px;align-items:center}.logo{width:46px;height:46px;border-radius:13px;background:#22c55e;display:grid;place-items:center;font-weight:900;font-size:22px}
+.small{color:#9fb4c8;font-size:11px;letter-spacing:.14em}.btn{background:#22c55e;color:#04140a;border:0;border-radius:12px;padding:12px 18px;font-weight:800;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.ghost{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.16)}
+.hero{text-align:center;margin:28px 0 8px}.term{display:inline-block;background:#facc15;color:#422006;font-weight:900;border-radius:999px;padding:8px 18px}
+h1{font-size:clamp(38px,7vw,64px);margin:14px 0 6px}.sub{color:#b9c9da}
+.act{display:flex;gap:18px;align-items:center;width:100%;text-align:left;border:1px solid rgba(255,255,255,.13);border-radius:24px;padding:24px;margin-top:18px;color:#fff;cursor:pointer;transition:.2s}
+.act:hover{transform:translateY(-2px)}.num{flex:0 0 auto;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:24px;font-weight:900;color:#fff}
+.a1{background:linear-gradient(135deg,rgba(250,204,21,.20),rgba(255,255,255,.05))}.a1 .num{background:#0e7490}
+.a2{background:linear-gradient(135deg,rgba(59,130,246,.24),rgba(255,255,255,.05))}.a2 .num{background:#2563eb}
+.a3{background:linear-gradient(135deg,rgba(239,68,68,.22),rgba(255,255,255,.05))}.a3 .num{background:#dc2626}
+.act h2{margin:0;font-size:clamp(20px,4vw,30px);line-height:1.45}.play{margin-left:auto;font-size:30px;color:#4ade80}
+.player{margin-top:22px;background:#000;border-radius:22px;overflow:hidden;border:1px solid rgba(255,255,255,.14)}
+.player video,.player iframe{width:100%;aspect-ratio:16/9;display:block;border:0;background:#000}
+.soon{padding:44px 24px;text-align:center;color:#b9c9da}.hidden{display:none}
+</style></head><body><div class="wrap">
+<div class="top"><div class="brand"><div class="logo">B</div><div><strong>BookFair Digital</strong><div class="small">06 ශ්‍රේණිය</div></div></div>
+<div><a class="btn ghost" href="dashboard.html">← මගේ පොත</a> <button class="btn" id="logoutBtn" type="button">Logout</button></div></div>
+
+<div id="listView">
+  <div class="hero"><span class="term">06 ශ්‍රේණිය · පළමු වාරය</span><h1>ජීවන දැක්ම</h1>
+  <p class="sub">ක්‍රියාකාරකමක් තෝරා වීඩියෝව නරඹන්න.</p></div>
+  <button class="act a1" data-act="1" type="button"><span class="num">01</span><h2>ක්‍රියාකාරකම 01 - ස්වයං කුසලතා හා දුර්වලතා අනාවරණය.</h2><span class="play">▶</span></button>
+  <button class="act a2" data-act="2" type="button"><span class="num">02</span><h2>ක්‍රියාකාරකම 02 - සිහින දැක්ම, සැලසුම් කර ගැනීම.</h2><span class="play">▶</span></button>
+  <button class="act a3" data-act="3" type="button"><span class="num">03</span><h2>ක්‍රියාකාරකම 03 - ගැටලු හඳුනා ගෙන විසඳීම.</h2><span class="play">▶</span></button>
+</div>
+
+<div id="videoView" class="hidden">
+  <div class="hero"><span class="term" id="videoTerm">06 ශ්‍රේණිය · පළමු වාරය · ජීවන දැක්ම</span><h1 id="videoTitle" style="font-size:clamp(26px,5vw,42px)"></h1></div>
+  <div class="player" id="playerBox"><div class="soon">වීඩියෝව පූරණය වෙමින්…</div></div>
+  <p style="text-align:center;margin-top:20px"><button class="btn ghost" id="backBtn" type="button">← ක්‍රියාකාරකම් වෙත</button></p>
+</div>
+</div>
+
+<script type="module">
+import { db, doc, getDoc } from "./firebase.js";
+const studentRaw = localStorage.getItem("bf_student");
+const teacherRaw = localStorage.getItem("bf_teacher");
+let allowed = !!teacherRaw;
+if (studentRaw) {
+  try {
+    const s = JSON.parse(studentRaw);
+    const book = String(s.assignedBook || s["Assigned Book"] || "").toLowerCase();
+    allowed = book.includes("grade 6") || book === "g6";
+  } catch {}
+}
+if (!allowed) location.replace("login.html#student");
+
+const titles = {
+  "1": "ක්‍රියාකාරකම 01 - ස්වයං කුසලතා හා දුර්වලතා අනාවරණය.",
+  "2": "ක්‍රියාකාරකම 02 - සිහින දැක්ම, සැලසුම් කර ගැනීම.",
+  "3": "ක්‍රියාකාරකම 03 - ගැටලු හඳුනා ගෙන විසඳීම."
+};
+let videos = {};
+try {
+  const snap = await getDoc(doc(db, "grade6Activities", "main"));
+  if (snap.exists()) videos = snap.data() || {};
+} catch (e) { console.warn("Grade 6 videos load failed", e); }
+
+function youtubeId(url) {
+  const m = String(url).match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{6,})/);
+  return m ? m[1] : "";
+}
+function openActivity(n) {
+  document.getElementById("listView").classList.add("hidden");
+  document.getElementById("videoView").classList.remove("hidden");
+  document.getElementById("videoTitle").textContent = titles[n];
+  const box = document.getElementById("playerBox");
+  const url = String(videos["activity" + n] || "").trim();
+  if (!url) {
+    box.innerHTML = '<div class="soon"><h2>වීඩියෝව ඉක්මනින් එක් කෙරේ.</h2><p>මෙම ක්‍රියාකාරකමේ වීඩියෝව තවම එක් කර නැත. කරුණාකර පසුව නැවත බලන්න.</p></div>';
+    return;
+  }
+  const yt = youtubeId(url);
+  if (yt) {
+    box.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + yt + '?rel=0&modestbranding=1&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+  } else {
+    box.innerHTML = '<video controls controlsList="nodownload noremoteplayback" disablepictureinpicture playsinline oncontextmenu="return false" src="' + url.replace(/"/g, "&quot;") + '"></video>';
+  }
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+document.querySelectorAll("[data-act]").forEach((b) => b.addEventListener("click", () => openActivity(b.dataset.act)));
+document.getElementById("backBtn").addEventListener("click", () => {
+  document.getElementById("playerBox").innerHTML = "";
+  document.getElementById("videoView").classList.add("hidden");
+  document.getElementById("listView").classList.remove("hidden");
+});
+document.getElementById("logoutBtn").addEventListener("click", () => {
+  localStorage.removeItem("bf_student"); localStorage.removeItem("bf_teacher");
+  localStorage.removeItem("bf_login"); localStorage.removeItem("bf_student_doc");
+  location.replace("login.html#student");
+});
+document.addEventListener("contextmenu", (e) => { if (e.target.closest(".player")) e.preventDefault(); });
+</script></body></html>
