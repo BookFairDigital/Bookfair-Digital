@@ -2739,6 +2739,47 @@ async function initAdmin() {
         String(a.username || "").localeCompare(String(b.username || "")));
   }
 
+  $("g6DeleteRangeBtn")?.addEventListener("click", async () => {
+    const prefix = ($("g6Prefix")?.value || "G6").trim().toUpperCase();
+    const from = Math.max(1, parseInt($("g6DelStart")?.value, 10) || 1);
+    const to = Math.max(from, parseInt($("g6DelEnd")?.value, 10) || from);
+    const status = $("g6Status");
+    const btn = $("g6DeleteRangeBtn");
+    const first = prefix + String(from).padStart(4, "0");
+    const last = prefix + String(to).padStart(4, "0");
+    if (!confirm(`Delete Grade 6 accounts ${first} to ${last}?\n\nOnly accounts in this exact username range will be deleted. This cannot be undone.`)) return;
+    btn.disabled = true;
+    btn.textContent = "Deleting…";
+    try {
+      await loadStudents();
+      const names = new Set();
+      for (let i = from; i <= to; i++) names.add(prefix + String(i).padStart(4, "0"));
+      const targets = students.filter((student) =>
+        names.has(String(student.username || student.id || "").trim()) &&
+        normalizeBook(student.assignedBook || student.book) === "G6");
+      let deleted = 0;
+      for (let i = 0; i < targets.length; i += 250) {
+        const chunk = targets.slice(i, i + 250);
+        const batch = writeBatch(db);
+        chunk.forEach((student) =>
+          batch.delete(doc(db, "students", String(student.username || student.id).trim())));
+        await batch.commit();
+        deleted += chunk.length;
+        if (status) status.textContent = `Deleting ${first} to ${last}… ${deleted} / ${targets.length} deleted.`;
+      }
+      await loadStudents();
+      if (status) status.textContent = `Done. ${deleted} Grade 6 account(s) deleted (${first} to ${last}). Now generate the new accounts above.`;
+      showToast(`${deleted} Grade 6 accounts deleted.`);
+    } catch (error) {
+      console.error("Grade 6 delete range error:", error);
+      if (status) status.textContent = "Could not delete accounts: " + (error.message || error);
+      showToast("Grade 6 account deletion failed.", true);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Delete This Range";
+    }
+  });
+
   $("g6DownloadBtn")?.addEventListener("click", () => {
     const list = grade6Students();
     if (!list.length) {
@@ -2787,7 +2828,7 @@ async function initAdmin() {
         if (existing.has(username)) { skipped++; continue; }
         toCreate.push({
           username,
-          password: randomPassword(),
+          password: String(Math.floor(100000 + Math.random() * 900000)),
           assignedBook: "Grade 6",
           grade: "Grade 6",
           fullName: "",
