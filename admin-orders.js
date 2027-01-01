@@ -23,7 +23,7 @@ import {
 ===================================================== */
 
 const ADMIN_UID =
-  "SU2kLL2ovwPXGyJ436s8PJpLJQZ2";
+  "T7hvY5TtBhStIeqBJikJXNEiZrl1";
 
 
 /* =====================================================
