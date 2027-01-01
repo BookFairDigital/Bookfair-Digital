@@ -14,6 +14,8 @@ const DEFAULT_BOOKS = [
   { code:"Book 03", title:"LKAS & SLFRS Part-II", subtitle:"ප්‍රශ්නෝත්තර සංග්‍රහය · Part-II", price:1800, image:"assets/book-03.jpg", published:true, category:"al" }
 ];
 
+const GRADE6_BOOK={id:"g6-01",code:"G6-01",title:"06 ශ්‍රේණිය – ව්‍යවසායකත්වය හා මූල්‍ය සාක්ෂරතාවය",name:"06 ශ්‍රේණිය – ව්‍යවසායකත්වය හා මූල්‍ය සාක්ෂරතාවය",subtitle:"NEW MODULE · Dr. තිලංක පෙරේරා",price:1000,image:"assets/grade-06-entrepreneurship.svg",published:true,category:"grade-6",builtin:true};
+
 const $ = id => document.getElementById(id);
 
 function esc(v){
@@ -67,7 +69,8 @@ async function loadBooks(){
     await ensureDefaults();
     const snap=await getDocs(collection(db,"books"));
     books=snap.docs.map(d=>({id:d.id,...d.data()}));
-    books.sort((a,b)=>String(a.code).localeCompare(String(b.code),undefined,{numeric:true}));
+    if(!books.some(b=>String(b.code).toUpperCase()==="G6-01")) books.push({...GRADE6_BOOK});
+    books.sort((a,b)=>(a.category==="grade-6"?0:1)-(b.category==="grade-6"?0:1)||String(a.code).localeCompare(String(b.code),undefined,{numeric:true}));
     renderBooks();
     if(status){status.textContent="● Catalog connected";status.className="status ok";}
   }catch(e){
@@ -167,7 +170,8 @@ $("booksGrid")?.addEventListener("click",async(e)=>{
     const b=books.find(x=>x.id===toggle.dataset.toggleBook);
     if(!b)return;
     try{
-      await setDoc(doc(db,"books",b.id),{published:b.published===false,updatedAt:new Date().toISOString()},{merge:true});
+      const {builtin,...rest}=b;
+      await setDoc(doc(db,"books",b.id),{...rest,name:rest.name||rest.title,published:b.published===false,updatedAt:new Date().toISOString()},{merge:true});
       await loadBooks();
       activity(b.published===false?"Book Published":"Book Unpublished",b.code);
     }catch(e){alert("Could not update publication status.");}
@@ -178,7 +182,12 @@ $("booksGrid")?.addEventListener("click",async(e)=>{
     if(!b)return;
     if(!confirm(`Delete ${b.code} from the catalog?`))return;
     try{
-      await deleteDoc(doc(db,"books",b.id));
+      if(b.builtin){
+        const {builtin,...rest}=b;
+        await setDoc(doc(db,"books",b.id),{...rest,name:rest.name||rest.title,published:false,updatedAt:new Date().toISOString()},{merge:true});
+      }else{
+        await deleteDoc(doc(db,"books",b.id));
+      }
       await loadBooks();
       activity("Book Deleted",b.code);
     }catch(e){alert("Could not delete the book.");}
