@@ -2950,6 +2950,7 @@ async function initAdmin() {
         await setDoc(doc(db, "teacherRequests", id), { status: "Rejected", updatedAt: new Date().toISOString() }, { merge: true });
         showToast("Teacher request rejected.");
         await loadTeacherRequests();
+  await loadGrade6Videos();
         return;
       }
       if (req.teacherUsername) { showToast("Teacher access already created: " + req.teacherUsername); return; }
@@ -2978,6 +2979,45 @@ async function initAdmin() {
   });
 
   $("refreshTeachersBtn")?.addEventListener("click", loadTeacherRequests);
+
+
+  /* ===================================================
+     GRADE 6 ACTIVITY VIDEOS
+  =================================================== */
+
+  async function loadGrade6Videos() {
+    if (!$("g6Video1")) return;
+    try {
+      const snap = await getDoc(doc(db, "grade6Activities", "main"));
+      const data = snap.exists() ? snap.data() : {};
+      $("g6Video1").value = data.activity1 || "";
+      $("g6Video2").value = data.activity2 || "";
+      $("g6Video3").value = data.activity3 || "";
+    } catch (error) {
+      console.error("Grade 6 videos load error:", error);
+    }
+  }
+
+  $("g6VideoSaveBtn")?.addEventListener("click", async () => {
+    const btn = $("g6VideoSaveBtn");
+    btn.disabled = true;
+    try {
+      await setDoc(doc(db, "grade6Activities", "main"), {
+        activity1: $("g6Video1").value.trim(),
+        activity2: $("g6Video2").value.trim(),
+        activity3: $("g6Video3").value.trim(),
+        updatedAt: new Date().toISOString()
+      }, { merge: true });
+      if ($("g6VideoStatus")) $("g6VideoStatus").textContent = "Saved. Students can now play these videos.";
+      showToast("Grade 6 activity videos saved.");
+    } catch (error) {
+      console.error("Grade 6 videos save error:", error);
+      if ($("g6VideoStatus")) $("g6VideoStatus").textContent = "Could not save: " + (error.message || error);
+      showToast("Could not save activity videos.", true);
+    } finally {
+      btn.disabled = false;
+    }
+  });
 
   /* ===================================================
      INITIAL LOAD

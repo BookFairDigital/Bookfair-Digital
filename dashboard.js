@@ -72,7 +72,8 @@ function renderBooks(student) {
       <div class="book-content">
         <div class="book-label">GRADE 6 · NEW MODULE</div>
         <h2>ව්‍යවසායකත්වය හා මූල්‍ය සාක්ෂරතාවය</h2>
-        <p>Your Grade 6 digital learning space is being prepared. Lessons and activities will appear here soon.</p>
+        <p>පළමු වාරය · ජීවන දැක්ම — ක්‍රියාකාරකම් 03</p>
+        <div class="book-action-area"><a class="book-action locked-buy" href="grade6.html">ක්‍රියාකාරකම් විවෘත කරන්න <span class="action-arrow">→</span></a></div>
       </div>
     </article>`;
     return;
