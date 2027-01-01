@@ -401,6 +401,8 @@ function renderCatalogue(){
 
   $("catalogStatus").textContent =
     `${catalogue.length} published book${catalogue.length===1?"":"s"} available`;
+
+  renderHeroSlides(catalogue);
 }
 
 function openOrder(book){
@@ -464,15 +466,51 @@ $("successModal").addEventListener("click",e=>{if(e.target===e.currentTarget)clo
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeOrder();closeSuccess()}});
 
 let slide=0;
-const slides=[...document.querySelectorAll(".hero-slide")];
-const dots=[...document.querySelectorAll(".hero-dot")];
+let heroTimer=null;
+
 function showSlide(i){
-  slides.forEach((x,n)=>x.classList.toggle("active",n===i));
-  dots.forEach((x,n)=>x.classList.toggle("active",n===i));
-  slide=i;
+  const slides=[...document.querySelectorAll(".hero-slide")];
+  const dots=[...document.querySelectorAll(".hero-dot")];
+  if(!slides.length) return;
+  slide=((i%slides.length)+slides.length)%slides.length;
+  slides.forEach((x,n)=>x.classList.toggle("active",n===slide));
+  dots.forEach((x,n)=>x.classList.toggle("active",n===slide));
 }
-dots.forEach((d,i)=>d.addEventListener("click",()=>showSlide(i)));
-setInterval(()=>showSlide((slide+1)%slides.length),3500);
+
+function startHeroTimer(){
+  if(heroTimer) clearInterval(heroTimer);
+  heroTimer=setInterval(()=>showSlide(slide+1),3500);
+}
+
+/* Hero carousel follows the catalogue: every published book
+   with a cover is added automatically, in catalogue order. */
+function renderHeroSlides(books){
+  const heroBooks=books.filter(book=>book.image);
+  const container=document.querySelector(".hero-books");
+  if(!container || !heroBooks.length) return;
+
+  container.innerHTML=
+    heroBooks.map((book,index)=>`
+      <div class="hero-slide${index===0?" active":""}">
+        <img src="${esc(book.image)}" alt="${esc(bookTitle(book))}">
+      </div>`).join("")+
+    `<div class="hero-dots">`+
+    heroBooks.map((book,index)=>`
+        <button class="hero-dot${index===0?" active":""}" data-slide="${index}" aria-label="${esc(bookTitle(book))}"></button>`).join("")+
+    `</div>`;
+
+  container.querySelectorAll(".hero-dot").forEach((dot,index)=>
+    dot.addEventListener("click",()=>{showSlide(index);startHeroTimer();})
+  );
+
+  slide=0;
+  startHeroTimer();
+}
+
+document.querySelectorAll(".hero-dot").forEach((dot,index)=>
+  dot.addEventListener("click",()=>{showSlide(index);startHeroTimer();})
+);
+startHeroTimer();
 
 loadCatalogue();
 </script>
