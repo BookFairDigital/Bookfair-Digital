@@ -9,9 +9,9 @@ import {
 } from "./firebase.js";
 
 const DEFAULT_BOOKS = [
-  { code:"Book 01", title:"A/L Accounting", subtitle:"Advanced Level Accounting learning resource.", price:1500, image:"assets/accounting.jpg", published:true },
-  { code:"Book 02", title:"LKAS & SLFRS Part-I", subtitle:"ප්‍රශ්නෝත්තර සංග්‍රහය · Part-I", price:1800, image:"assets/book-02.jpg", published:true },
-  { code:"Book 03", title:"LKAS & SLFRS Part-II", subtitle:"ප්‍රශ්නෝත්තර සංග්‍රහය · Part-II", price:1800, image:"assets/book-03.jpg", published:true }
+  { code:"Book 01", title:"A/L Accounting", subtitle:"Advanced Level Accounting learning resource.", price:1500, image:"assets/accounting.jpg", published:true, category:"al" },
+  { code:"Book 02", title:"LKAS & SLFRS Part-I", subtitle:"ප්‍රශ්නෝත්තර සංග්‍රහය · Part-I", price:1800, image:"assets/book-02.jpg", published:true, category:"al" },
+  { code:"Book 03", title:"LKAS & SLFRS Part-II", subtitle:"ප්‍රශ්නෝත්තර සංග්‍රහය · Part-II", price:1800, image:"assets/book-03.jpg", published:true, category:"al" }
 ];
 
 const $ = id => document.getElementById(id);
@@ -88,7 +88,7 @@ function renderBooks(){
         <p>${esc(book.subtitle||"")}</p>
         <div class="book-price">${money(book.price)}</div>
         <div class="book-meta">
-          <span class="pill ${book.published!==false?"green":"gold"}">${book.published!==false?"PUBLISHED":"UNPUBLISHED"}</span>
+          <span class="pill ${book.published!==false?"green":"gold"}">${book.published!==false?"PUBLISHED":"UNPUBLISHED"}</span><span class="pill">${book.category==="grade-6"?"GRADE 6":book.category==="other"?"OTHER":"A/L"}</span>
           <button class="btn" data-edit-book="${esc(book.id)}">Edit</button>
         </div>
         <div class="book-actions">
@@ -108,6 +108,7 @@ function openBook(book=null){
   $("bookSubtitle").value=book?.subtitle||"";
   $("bookImage").value=book?.image||"";
   $("bookPublished").value=String(book?.published!==false);
+  $("bookCategory").value=book?.category||"al";
   $("bookModal").classList.add("show");
 }
 
@@ -130,11 +131,12 @@ $("bookSave")?.addEventListener("click",async()=>{
   const existing=books.find(b=>b.code===code);
   const id=existing?.id||code.toLowerCase().replace(/[^a-z0-9]+/g,"-");
   const data={
-    code,title,
+    code,title,name:title,
     subtitle:$("bookSubtitle").value.trim(),
     price,
     image:$("bookImage").value.trim(),
     published:$("bookPublished").value==="true",
+    category:$("bookCategory").value||"al",
     updatedAt:new Date().toISOString()
   };
   const btn=$("bookSave");
