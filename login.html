@@ -1706,6 +1706,28 @@
 
     }
 
+
+    /* Student / Teacher two-side switch */
+    .page{flex-direction:column;gap:18px}
+    .login-switch{display:flex;gap:6px;padding:6px;border:1px solid var(--border);border-radius:999px;background:rgba(7,21,37,.72);backdrop-filter:blur(16px)}
+    .login-switch button{border:0;cursor:pointer;padding:11px 26px;border-radius:999px;background:transparent;color:var(--muted);font-size:14px;font-weight:800;transition:.25s}
+    .login-switch button.active{background:var(--green);color:#04150a;box-shadow:0 10px 28px rgba(34,197,94,.35)}
+    .teacher-panel{display:none}
+    .login-wrapper.teacher-mode{grid-template-columns:.95fr 1.05fr}
+    .login-wrapper.teacher-mode .brand-panel{order:2;border-right:0;border-left:1px solid var(--border)}
+    .login-wrapper.teacher-mode .student-panel{display:none}
+    .login-wrapper.teacher-mode .teacher-panel{display:flex;order:1;animation:slideFromLeft .45s ease}
+    .login-wrapper:not(.teacher-mode) .student-panel{animation:slideFromRight .45s ease}
+    @keyframes slideFromLeft{from{opacity:0;transform:translateX(-36px)}to{opacity:1;transform:none}}
+    @keyframes slideFromRight{from{opacity:0;transform:translateX(36px)}to{opacity:1;transform:none}}
+    .teacher-panel .field input{padding-left:15px}
+    .forgot-link{background:none;border:0;color:var(--green-light);font-size:13px;font-weight:700;cursor:pointer;padding:12px 0 0}
+    @media(max-width:850px){
+      .login-wrapper.teacher-mode{grid-template-columns:1fr}
+      .login-wrapper.teacher-mode .brand-panel{order:1;border-left:0}
+      .login-wrapper.teacher-mode .teacher-panel{order:2}
+      .login-switch button{padding:10px 18px}
+    }
   </style>
 
 </head>
@@ -1720,7 +1742,11 @@
 
  
 
-    <section class="login-wrapper">
+    <div class="login-switch" role="tablist" aria-label="Login type">
+      <button type="button" id="studentTab" class="active">Student Login</button>
+      <button type="button" id="teacherTab">Teacher Login</button>
+    </div>
+    <section class="login-wrapper" id="loginWrapper">
 
  
 
@@ -1914,7 +1940,32 @@
 
  
 
-      <div class="login-panel">
+      
+      <div class="login-panel teacher-panel">
+        <div class="login-box">
+          <h2 class="login-heading">Teacher Login</h2>
+          <p class="login-description">Enter your teacher username and password to continue.</p>
+          <form id="teacherLogin">
+            <div class="field">
+              <label for="tu">Username</label>
+              <div class="input-wrap">
+                <input type="text" id="tu" placeholder="Enter your username" autocomplete="username" required />
+              </div>
+            </div>
+            <div class="field">
+              <label for="tp">Password</label>
+              <div class="input-wrap">
+                <input type="password" id="tp" placeholder="Enter your password" autocomplete="current-password" required />
+              </div>
+            </div>
+            <button type="submit" class="login-button">Login <span>→</span></button>
+            <button type="button" class="forgot-link" id="teacherForgot">Forgot password?</button>
+            <div id="tm" aria-live="polite"></div>
+          </form>
+          <div class="back-home"><a href="index.html">← Back to BookFair Digital</a></div>
+        </div>
+      </div>
+      <div class="login-panel student-panel">
 
  
 
@@ -2292,6 +2343,59 @@
 
  
 
+
+  <script type="module">
+    import { auth, signInWithEmailAndPassword, signOut, sendPasswordResetEmail } from "./firebase.js";
+    const ADMIN_UID = "T7hvY5TtBhStIeqBJikJXNEiZrl1";
+    const ADMIN_EMAIL = "nimethdeemantha8@gmail.com";
+    const wrapper = document.getElementById("loginWrapper");
+    const studentTab = document.getElementById("studentTab");
+    const teacherTab = document.getElementById("teacherTab");
+    function setMode(mode){
+      const teacher = mode === "teacher";
+      wrapper.classList.toggle("teacher-mode", teacher);
+      studentTab.classList.toggle("active", !teacher);
+      teacherTab.classList.toggle("active", teacher);
+      document.title = (teacher ? "Teacher" : "Student") + " Login | BookFair Digital";
+      history.replaceState(null, "", teacher ? "#teacher" : "#student");
+    }
+    studentTab.addEventListener("click", () => setMode("student"));
+    teacherTab.addEventListener("click", () => setMode("teacher"));
+    if (location.hash === "#teacher") setMode("teacher");
+
+    const tForm = document.getElementById("teacherLogin");
+    const tm = document.getElementById("tm");
+    function tShow(msg, error=true){ tm.textContent = msg; tm.className = error ? "error-msg" : "success-msg"; }
+    tForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const u = document.getElementById("tu").value.trim().toLowerCase();
+      const pw = document.getElementById("tp").value;
+      if (u !== "admin") { tShow("Invalid teacher username or password."); return; }
+      const btn = tForm.querySelector("button[type=submit]");
+      btn.disabled = true; btn.innerHTML = "Checking…";
+      tShow("Checking teacher access...", false);
+      try {
+        try { await signOut(auth); } catch(_){}
+        const cred = await signInWithEmailAndPassword(auth, ADMIN_EMAIL, pw);
+        if (cred.user.uid !== ADMIN_UID) { await signOut(auth); throw new Error("unauthorized"); }
+        tShow("Login successful. Opening dashboard…", false);
+        setTimeout(() => location.href = "admin.html", 300);
+      } catch(err) {
+        console.error("Teacher login error:", err);
+        tShow("Invalid teacher username or password.");
+        btn.disabled = false; btn.innerHTML = "Login <span>→</span>";
+      }
+    });
+    document.getElementById("teacherForgot").addEventListener("click", async () => {
+      try {
+        await sendPasswordResetEmail(auth, ADMIN_EMAIL);
+        tShow("Password reset email sent. Check your inbox (and spam folder).", false);
+      } catch(err) {
+        console.error("Teacher reset error:", err);
+        tShow("Could not send the reset email. Please try again.");
+      }
+    });
+  </script>
   <!-- Existing student login functionality -->
 
   <script
