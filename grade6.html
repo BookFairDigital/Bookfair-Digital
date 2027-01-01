@@ -78,7 +78,10 @@ function openActivity(n) {
     return;
   }
   const yt = youtubeId(url);
-  if (yt) {
+  const drive = String(url).match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]+)/);
+  if (drive) {
+    box.innerHTML = '<iframe src="https://drive.google.com/file/d/' + drive[1] + '/preview" allow="autoplay" allowfullscreen></iframe>';
+  } else if (yt) {
     box.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + yt + '?rel=0&modestbranding=1&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
   } else {
     box.innerHTML = '<video controls controlsList="nodownload noremoteplayback" disablepictureinpicture playsinline oncontextmenu="return false" src="' + url.replace(/"/g, "&quot;") + '"></video>';
