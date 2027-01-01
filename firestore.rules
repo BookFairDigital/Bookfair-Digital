@@ -1,20 +1,103 @@
 rules_version = '2';
+
 service cloud.firestore {
+
   match /databases/{database}/documents {
+
+    // =====================================================
+    // ADMIN
+    // =====================================================
+
     function isAdmin() {
-      return request.auth != null && request.auth.uid == "SU2kLL2ovwPXGyJ436s8PJpLJQZ2";
+      return request.auth != null
+        && (request.auth.uid == "SU2kLL2ovwPXGyJ436s8PJpLJQZ2"
+          || request.auth.uid == "T7hvY5TtBhStIeqBJikJXNEiZrl1");
     }
 
-    match /students/{uid} {
-      allow read: if isAdmin() || (request.auth != null && request.auth.uid == uid);
+    // =====================================================
+    // STUDENTS
+    // =====================================================
+
+    match /students/{studentId} {
+      allow read: if true;
       allow create: if isAdmin();
-      allow update: if isAdmin() || (
-        request.auth != null && request.auth.uid == uid &&
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-          "fullName", "district", "contact", "registered"
-        ])
-      );
+      allow update: if isAdmin()
+        || request.resource.data.diff(resource.data)
+          .affectedKeys()
+          .hasOnly([
+            "fullName",
+            "district",
+            "contact",
+            "registered"
+          ]);
       allow delete: if isAdmin();
     }
+
+    // =====================================================
+    // STUDENTS BY USERNAME
+    // =====================================================
+
+    match /studentsByUsername/{username} {
+      allow read: if isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // =====================================================
+    // ONLINE ORDERS
+    // =====================================================
+
+    match /orders/{orderId} {
+      allow create: if
+        request.resource.data.orderNumber is string
+        && request.resource.data.bookCode is string
+        && request.resource.data.book is string
+        && request.resource.data.price is number
+        && request.resource.data.quantity is number
+        && request.resource.data.total is number
+        && request.resource.data.payment == "Bank Deposit"
+        && request.resource.data.delivery == "FREE"
+        && request.resource.data.status == "Payment Checking"
+        && request.resource.data.slipFileName is string
+        && request.resource.data.customer is map
+        && request.resource.data.customer.fullName is string
+        && request.resource.data.customer.mobile is string
+        && request.resource.data.customer.district is string
+        && request.resource.data.customer.postcode is string
+        && request.resource.data.customer.address is string;
+      allow read: if isAdmin();
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // =====================================================
+    // BOOK CATALOG
+    // =====================================================
+
+    match /books/{bookId} {
+      allow read: if true;
+      allow create: if isAdmin();
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // =====================================================
+    // ADMIN ACTIVITY
+    // =====================================================
+
+    match /adminActivity/{activityId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin();
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // =====================================================
+    // DEFAULT DENY
+    // =====================================================
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
   }
 }

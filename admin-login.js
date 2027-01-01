@@ -2,7 +2,8 @@ import {
   auth,
   signInWithEmailAndPassword,
   onAuthStateChanged,
-  signOut
+  signOut,
+  sendPasswordResetEmail
 } from "./firebase.js";
 
 
@@ -11,13 +12,13 @@ import {
 ========================================= */
 
 const ADMIN_UID =
-  "SU2kLL2ovwPXGyJ436s8PJpLJQZ2";
+  "T7hvY5TtBhStIeqBJikJXNEiZrl1";
 
 const ADMIN_USERNAME =
   "admin";
 
 const ADMIN_INTERNAL_EMAIL =
-  "admin@bookfairdigital.local";
+  "nimethdeemantha8@gmail.com";
 
 
 /* =========================================
@@ -277,6 +278,63 @@ if (form) {
 
         button.innerHTML =
           "Sign in to Dashboard <span>→</span>";
+
+      }
+
+    }
+  );
+
+}
+
+
+/* =========================================
+   FORGOT PASSWORD
+========================================= */
+
+const forgotButton =
+  document.getElementById(
+    "forgotPassword"
+  );
+
+if (forgotButton) {
+
+  forgotButton.addEventListener(
+    "click",
+    async () => {
+
+      forgotButton.disabled = true;
+
+      message.textContent =
+        "Sending password reset email…";
+      message.className = "";
+
+      try {
+
+        await sendPasswordResetEmail(
+          auth,
+          ADMIN_INTERNAL_EMAIL
+        );
+
+        message.textContent =
+          "Password reset email sent. Check your inbox (and spam folder).";
+        message.className =
+          "success-msg";
+
+      } catch (error) {
+
+        console.error(
+          "PASSWORD RESET ERROR:",
+          error
+        );
+
+        message.textContent =
+          "Could not send the reset email. Please try again.";
+        message.className =
+          "error-msg";
+
+      } finally {
+
+        forgotButton.disabled = false;
 
       }
 
