@@ -2747,7 +2747,14 @@ async function initAdmin() {
     const btn = $("g6DeleteRangeBtn");
     const first = prefix + String(from).padStart(4, "0");
     const last = prefix + String(to).padStart(4, "0");
-    if (!confirm(`Delete Grade 6 accounts ${first} to ${last}?\n\nOnly accounts in this exact username range will be deleted. This cannot be undone.`)) return;
+    if (btn.dataset.armed !== "1") {
+      btn.dataset.armed = "1";
+      btn.textContent = `Click again to confirm delete ${first}–${last}`;
+      if (status) status.textContent = `Ready to delete Grade 6 accounts ${first} to ${last}. Click the delete button again to confirm. This cannot be undone.`;
+      setTimeout(() => { btn.dataset.armed = ""; btn.textContent = "Delete This Range"; }, 15000);
+      return;
+    }
+    btn.dataset.armed = "";
     btn.disabled = true;
     btn.textContent = "Deleting…";
     try {
@@ -2803,13 +2810,14 @@ async function initAdmin() {
 
     const first = prefix + String(start).padStart(4, "0");
     const last = prefix + String(start + qty - 1).padStart(4, "0");
-    const confirmed = confirm(
-      `Generate ${qty} Grade 6 student accounts?\n\n` +
-      `Usernames: ${first} to ${last}\n` +
-      `Each student gets a random password.\n` +
-      `Existing usernames will be skipped, not overwritten.`
-    );
-    if (!confirmed) return;
+    if (btn.dataset.armed !== "1") {
+      btn.dataset.armed = "1";
+      btn.textContent = `Click again to generate ${first}–${last}`;
+      if (status) status.textContent = `Ready to generate ${qty} Grade 6 accounts (${first} to ${last}) with easy 6-number passwords. Existing usernames will be skipped. Click Generate again to confirm.`;
+      setTimeout(() => { btn.dataset.armed = ""; btn.textContent = "Generate Accounts"; }, 15000);
+      return;
+    }
+    btn.dataset.armed = "";
 
     btn.disabled = true;
     btn.textContent = "Generating…";
