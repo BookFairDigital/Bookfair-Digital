@@ -91,12 +91,23 @@ input,select,textarea{width:auto;height:38px;border-radius:9px;border:1px solid 
 
 <section class="view" id="view-students">
   <div class="topline"><div><div class="eyebrow">STUDENT MANAGEMENT</div><h1>Student Accounts</h1><p class="subtitle">Search, inspect, create and delete student records.</p></div><div class="actions"><button class="btn" id="refreshBtn2" type="button" onclick="document.getElementById('refreshBtn').click()">↻ Refresh</button><button class="btn primary" id="newBtn2" type="button" onclick="document.getElementById('newBtn').click()">+ New Student</button></div></div>
-  <div class="panel"><div class="panel-head"><div><div class="panel-title">Student Database</div><div class="panel-sub">Exact Excel usernames and passwords are preserved.</div></div><div class="filters"><input id="search" type="search" placeholder="Search username, name, district…"><select id="bookFilter"><option value="all">All Books</option><option value="01">Book 01</option><option value="02">Book 02</option><option value="03">Book 03</option></select><select id="registrationFilter"><option value="all">All Registration</option><option value="registered">Registered</option><option value="pending">Pending</option></select></div></div>
+  <div class="panel" style="margin-bottom:18px"><div class="panel-head"><div><div class="panel-title">Grade 6 Student Accounts</div><div class="panel-sub">Generate student usernames and passwords for Grade 6. Existing usernames are skipped, never overwritten.</div></div><div class="stat" style="min-width:150px"><div class="stat-label">GRADE 6 ACCOUNTS</div><div class="stat-value" id="grade6Count">0</div></div></div>
+    <div style="padding:22px;display:flex;gap:14px;flex-wrap:wrap;align-items:end">
+      <div class="field" style="margin:0"><label>USERNAME PREFIX</label><input id="g6Prefix" type="text" value="G6" maxlength="12" style="min-width:130px"></div>
+      <div class="field" style="margin:0"><label>START NUMBER</label><input id="g6Start" type="number" value="1" min="1" style="width:130px"></div>
+      <div class="field" style="margin:0"><label>HOW MANY</label><input id="g6Qty" type="number" value="500" min="1" max="2000" style="width:130px"></div>
+      <button class="btn primary" id="g6GenerateBtn" type="button">Generate Accounts</button>
+      <button class="btn" id="g6DownloadBtn" type="button">↓ Download Grade 6 Excel</button>
+    </div>
+    <div id="g6Status" style="padding:0 22px 22px;color:#71869a;font-size:12px;line-height:1.7">Usernames will be G60001, G60002, … with a random password for each student. After generating, download the Excel file and give each student their username and password. Keep the Excel file secure.</div>
+  </div>
+  <div class="panel"><div class="panel-head"><div><div class="panel-title">Student Database</div><div class="panel-sub">Exact Excel usernames and passwords are preserved.</div></div><div class="filters"><input id="search" type="search" placeholder="Search username, name, district…"><select id="bookFilter"><option value="all">All Books</option><option value="01">Book 01</option><option value="02">Book 02</option><option value="03">Book 03</option><option value="G6">Grade 6</option></select><select id="registrationFilter"><option value="all">All Registration</option><option value="registered">Registered</option><option value="pending">Pending</option></select></div></div>
     <div class="table-wrap"><table><thead><tr><th>USERNAME</th><th>PASSWORD</th><th>ASSIGNED BOOK</th><th>FULL NAME</th><th>DISTRICT</th><th>CONTACT</th><th>REGISTRATION</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody id="rows"></tbody></table><div id="empty" class="empty" style="display:none">No students found.</div></div>
     <div class="student-bulk-actions">
       <button class="btn danger" id="deleteBook01" type="button">Delete All Book 01 Students</button>
       <button class="btn danger" id="deleteBook02" type="button">Delete All Book 02 Students</button>
       <button class="btn danger" id="deleteBook03" type="button">Delete All Book 03 Students</button>
+      <button class="btn danger" id="deleteBookG6" type="button">Delete All Grade 6 Students</button>
     </div>
   </div>
 </section>
@@ -132,7 +143,7 @@ input,select,textarea{width:auto;height:38px;border-radius:9px;border:1px solid 
 <div class="modal" id="modal"><div class="modal-card"><div class="modal-head"><h2>Create Student Account</h2><button class="close" id="close">×</button></div><div class="modal-body"><div class="form-grid">
 <div class="field"><label>USERNAME</label><input id="newUser" type="text" autocomplete="off" placeholder="BF26-0000001"></div>
 <div class="field"><label>PASSWORD</label><input id="newPass" type="text" autocomplete="off"></div>
-<div class="field"><label>ASSIGNED BOOK</label><select id="newBook"><option value="01">Book 01 · A/L Accounting</option><option value="02">Book 02</option><option value="03">Book 03</option></select></div>
+<div class="field"><label>ASSIGNED BOOK</label><select id="newBook"><option value="01">Book 01 · A/L Accounting</option><option value="02">Book 02</option><option value="03">Book 03</option><option value="G6">Grade 6</option></select></div>
 </div><div class="form-actions"><button class="btn" id="gen">Generate Password</button><button class="btn" id="cancel">Cancel</button><button class="btn primary" id="create">Create Student</button></div></div></div></div>
 
 <div class="modal" id="detailModal"><div class="modal-card"><div class="modal-head"><h2>Student Details</h2><button class="close" id="detailClose">×</button></div><div class="modal-body"><div id="detailContent"></div></div></div></div>
@@ -177,7 +188,7 @@ document.getElementById("adminLogout")?.addEventListener("click",async()=>{
 });
 </script>
 
-<script type="module" src="admin-orders.js?v=16"></script>
+<script type="module" src="admin-orders.js?v=17"></script>
 <script src="google-orders-admin.js?v=2"></script>
 <script type="module" src="admin-management.js?v=1"></script>
 </body>
