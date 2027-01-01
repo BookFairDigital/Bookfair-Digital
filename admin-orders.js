@@ -7,6 +7,7 @@ import {
   getDoc,
   collection,
   deleteDoc,
+  writeBatch,
   storage,
   ref,
   getDownloadURL
@@ -139,6 +140,10 @@ async function initAdmin() {
       return "Book 03";
     }
 
+    if (book === "G6") {
+      return "Grade 6";
+    }
+
     return "Not assigned";
 
   }
@@ -185,6 +190,17 @@ async function initAdmin() {
     ) {
 
       return "03";
+
+    }
+
+    if (
+      text === "g6" ||
+      text === "grade 6" ||
+      text.includes("grade 6") ||
+      text.includes("grade-6")
+    ) {
+
+      return "G6";
 
     }
 
@@ -499,6 +515,13 @@ async function initAdmin() {
       $("book3Count").textContent =
         book03;
 
+    }
+
+    if ($("grade6Count")) {
+      $("grade6Count").textContent =
+        students.filter((student) =>
+          normalizeBook(student.assignedBook || student.book) === "G6"
+        ).length;
     }
 
   }
@@ -1134,7 +1157,7 @@ async function initAdmin() {
       );
     }
 
-    if (!["01", "02", "03"].includes(book)) {
+    if (!["01", "02", "03", "G6"].includes(book)) {
       throw new Error(
         "Invalid book assignment."
       );
@@ -1160,7 +1183,7 @@ async function initAdmin() {
 
       username: username,
       password: password,
-      assignedBook: `Book ${book}`,
+      assignedBook: book === "G6" ? "Grade 6" : `Book ${book}`,
 
       fullName:
         existingData.fullName || "",
@@ -2522,6 +2545,13 @@ async function initAdmin() {
     }
   );
 
+  $("deleteBookG6")?.addEventListener(
+    "click",
+    () => {
+      deleteBookStudents("G6");
+    }
+  );
+
 
 
   /* ===================================================
@@ -2693,6 +2723,114 @@ async function initAdmin() {
     try { await loadOrders(); showToast("Orders refreshed."); }
     finally {
       if (b) { b.disabled = false; b.textContent = "↻ Refresh Orders"; }
+    }
+  });
+
+
+  /* ===================================================
+     GRADE 6 BULK ACCOUNT GENERATOR
+  =================================================== */
+
+  function grade6Students() {
+    return students
+      .filter((student) =>
+        normalizeBook(student.assignedBook || student.book) === "G6")
+      .sort((a, b) =>
+        String(a.username || "").localeCompare(String(b.username || "")));
+  }
+
+  $("g6DownloadBtn")?.addEventListener("click", () => {
+    const list = grade6Students();
+    if (!list.length) {
+      showToast("No Grade 6 accounts yet. Generate them first.", true);
+      return;
+    }
+    downloadExcel(list, "grade-6-student-accounts.xlsx");
+  });
+
+  $("g6GenerateBtn")?.addEventListener("click", async () => {
+    const prefix = ($("g6Prefix")?.value || "G6").trim().toUpperCase();
+    const start = Math.max(1, parseInt($("g6Start")?.value, 10) || 1);
+    const qty = Math.min(2000, Math.max(1, parseInt($("g6Qty")?.value, 10) || 500));
+    const status = $("g6Status");
+    const btn = $("g6GenerateBtn");
+
+    if (!/^[A-Z0-9-]{1,12}$/.test(prefix)) {
+      showToast("Prefix can use letters, numbers and - only.", true);
+      return;
+    }
+
+    const first = prefix + String(start).padStart(4, "0");
+    const last = prefix + String(start + qty - 1).padStart(4, "0");
+    const confirmed = confirm(
+      `Generate ${qty} Grade 6 student accounts?\n\n` +
+      `Usernames: ${first} to ${last}\n` +
+      `Each student gets a random password.\n` +
+      `Existing usernames will be skipped, not overwritten.`
+    );
+    if (!confirmed) return;
+
+    btn.disabled = true;
+    btn.textContent = "Generating…";
+
+    try {
+      await loadStudents();
+      const existing = new Set(
+        students.map((student) => String(student.username || student.id || "").trim())
+      );
+      const now = new Date().toISOString();
+      const toCreate = [];
+      let skipped = 0;
+
+      for (let i = 0; i < qty; i++) {
+        const username = prefix + String(start + i).padStart(4, "0");
+        if (existing.has(username)) { skipped++; continue; }
+        toCreate.push({
+          username,
+          password: randomPassword(),
+          assignedBook: "Grade 6",
+          grade: "Grade 6",
+          fullName: "",
+          district: "",
+          contact: "",
+          registered: false,
+          active: true,
+          createdAt: now,
+          updatedAt: now
+        });
+      }
+
+      let created = 0;
+      for (let i = 0; i < toCreate.length; i += 250) {
+        const chunk = toCreate.slice(i, i + 250);
+        const batch = writeBatch(db);
+        chunk.forEach((student) =>
+          batch.set(doc(db, "students", student.username), student));
+        await batch.commit();
+        created += chunk.length;
+        if (status) {
+          status.textContent =
+            `Creating Grade 6 accounts… ${created} / ${toCreate.length} created` +
+            (skipped ? `, ${skipped} existing skipped.` : ".");
+        }
+      }
+
+      await loadStudents();
+      if (status) {
+        status.textContent =
+          `Done. ${created} Grade 6 account(s) created` +
+          (skipped ? `, ${skipped} existing username(s) skipped.` : ".") +
+          " Download the Grade 6 Excel file to give students their username and password. Keep it secure.";
+      }
+      showToast(`${created} Grade 6 accounts created.`);
+      if (created) downloadExcel(grade6Students(), "grade-6-student-accounts.xlsx");
+    } catch (error) {
+      console.error("Grade 6 generate error:", error);
+      if (status) status.textContent = "Could not generate accounts: " + (error.message || error);
+      showToast("Grade 6 account generation failed.", true);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Generate Accounts";
     }
   });
 

@@ -18,6 +18,10 @@ function getStoredStudent() {
 function normalizeBook(value) {
   return String(value || "").trim().toLowerCase().replace(/[-_]/g, " ").replace(/\s+/g, " ");
 }
+function isGrade6(value) {
+  const v = normalizeBook(value);
+  return v === "grade 6" || v === "g6" || v.includes("grade 6");
+}
 function isBook01(value) {
   const v = normalizeBook(value);
   return v === "book 01" || v === "01" || v === "book01";
@@ -57,7 +61,19 @@ function renderBooks(student) {
   if (!bookGrid) return;
   const assignedBook = student.assignedBook || student["Assigned Book"] || "";
   const book01Assigned = isBook01(assignedBook);
-  bookGrid.innerHTML = `
+  const grade6Assigned = isGrade6(assignedBook);
+  bookGrid.innerHTML = (grade6Assigned ? `
+    <article class="book-card unlocked">
+      <div class="book-cover">
+        <img src="assets/grade-06-entrepreneurship.svg" alt="Grade 6 Entrepreneurship and Financial Literacy">
+        <div class="assigned-badge">✓ ASSIGNED TO YOU</div>
+      </div>
+      <div class="book-content">
+        <div class="book-label">GRADE 6 · NEW MODULE</div>
+        <h2>ව්‍යවසායකත්වය හා මූල්‍ය සාක්ෂරතාවය</h2>
+        <p>Your Grade 6 digital learning space is being prepared. Lessons and activities will appear here soon.</p>
+      </div>
+    </article>` : "") + `
     <article class="book-card ${book01Assigned ? "unlocked" : "locked"} book01-card" ${book01Assigned ? 'data-open-book="true"' : ''}>
       <div class="book-cover">
         <img src="assets/accounting.jpg" alt="A/L Accounting">

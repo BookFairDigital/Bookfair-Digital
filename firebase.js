@@ -3,7 +3,7 @@ import {
   getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail
 } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
 import {
-  getFirestore, doc, getDoc, setDoc, addDoc, collection, getDocs, deleteDoc
+  getFirestore, doc, getDoc, setDoc, addDoc, collection, getDocs, deleteDoc, writeBatch
 } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
 import {
   getStorage, ref, uploadBytes, getDownloadURL, deleteObject
@@ -17,6 +17,6 @@ export const storage = getStorage(app);
 
 export {
   firebaseConfig, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail,
-  doc, getDoc, setDoc, addDoc, collection, getDocs, deleteDoc,
+  doc, getDoc, setDoc, addDoc, collection, getDocs, deleteDoc, writeBatch,
   ref, uploadBytes, getDownloadURL, deleteObject
 };
