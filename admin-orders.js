@@ -2910,8 +2910,10 @@ async function initAdmin() {
           <td>${esc(r.whatsapp || "")}</td>
           <td>${esc(r.email || "")}</td>
           <td>${esc(r.status || "Pending")}</td>
+          <td>${r.teacherUsername ? esc(r.teacherUsername) + "<br>Password: " + esc(r.teacherPassword || "") : "—"}</td>
           <td style="white-space:nowrap">
-            <button class="btn primary" data-teacher-approve="${esc(r.id)}" type="button">Approve</button>
+            <button class="btn primary" data-teacher-approve="${esc(r.id)}" type="button">${r.teacherUsername ? "Approved ✓" : "Verify & Approve"}</button>
+            ${r.teacherUsername ? `<button class="btn" data-teacher-send="${esc(r.id)}" type="button">WhatsApp Login</button>` : ""}
             <button class="btn danger" data-teacher-reject="${esc(r.id)}" type="button">Reject</button>
           </td>
         </tr>`).join("");
@@ -2924,12 +2926,50 @@ async function initAdmin() {
   document.addEventListener("click", async (event) => {
     const approve = event.target.closest("[data-teacher-approve]");
     const reject = event.target.closest("[data-teacher-reject]");
-    const id = approve?.dataset.teacherApprove || reject?.dataset.teacherReject;
+    const send = event.target.closest("[data-teacher-send]");
+    const id = approve?.dataset.teacherApprove || reject?.dataset.teacherReject || send?.dataset.teacherSend;
     if (!id) return;
-    const status = approve ? "Approved" : "Rejected";
     try {
-      await setDoc(doc(db, "teacherRequests", id), { status, updatedAt: new Date().toISOString() }, { merge: true });
-      showToast(`Teacher request ${status.toLowerCase()}.`);
+      const reqSnap = await getDoc(doc(db, "teacherRequests", id));
+      if (!reqSnap.exists()) { showToast("Teacher request not found.", true); return; }
+      const req = reqSnap.data();
+      if (send) {
+        const digits = String(req.whatsapp || "").replace(/\D/g, "");
+        const intl = digits.startsWith("94") ? digits : "94" + digits.replace(/^0/, "");
+        const text = [
+          "Hello " + (req.fullName || "") + ", your BookFair Digital teacher access is approved.", "",
+          "Teacher Login: https://bookfairdigital.github.io/Bookfair-Digital/login.html#teacher",
+          "Username: " + (req.teacherUsername || ""),
+          "Password: " + (req.teacherPassword || ""), "",
+          "Please keep your password private."
+        ].join("\n");
+        window.open("https://wa.me/" + intl + "?text=" + encodeURIComponent(text), "_blank");
+        return;
+      }
+      if (reject) {
+        await setDoc(doc(db, "teacherRequests", id), { status: "Rejected", updatedAt: new Date().toISOString() }, { merge: true });
+        showToast("Teacher request rejected.");
+        await loadTeacherRequests();
+        return;
+      }
+      if (req.teacherUsername) { showToast("Teacher access already created: " + req.teacherUsername); return; }
+      const teachersSnap = await getDocs(collection(db, "teachers"));
+      const existing = new Set();
+      teachersSnap.forEach((item) => existing.add(String(item.data().username || item.id).trim()));
+      let username = "";
+      do { username = "T" + String(Math.floor(1000 + Math.random() * 9000)); } while (existing.has(username));
+      const password = String(Math.floor(100000 + Math.random() * 900000));
+      const now = new Date().toISOString();
+      await setDoc(doc(db, "teachers", username), {
+        username, password,
+        fullName: req.fullName || "", school: req.school || "", district: req.district || "",
+        subject: req.subject || "", whatsapp: req.whatsapp || "", email: req.email || "",
+        active: true, createdAt: now, updatedAt: now
+      });
+      await setDoc(doc(db, "teacherRequests", id), {
+        status: "Approved", teacherUsername: username, teacherPassword: password, updatedAt: now
+      }, { merge: true });
+      showToast("Teacher access created: " + username);
       await loadTeacherRequests();
     } catch (error) {
       console.error("Teacher request update error:", error);

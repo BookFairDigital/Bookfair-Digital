@@ -2367,7 +2367,7 @@
   </div>
 
   <script type="module">
-    import { auth, db, collection, addDoc, signInWithEmailAndPassword, signOut, sendPasswordResetEmail } from "./firebase.js";
+    import { auth, db, collection, addDoc, getDocs, signInWithEmailAndPassword, signOut, sendPasswordResetEmail } from "./firebase.js";
     const ADMIN_UID = "T7hvY5TtBhStIeqBJikJXNEiZrl1";
     const ADMIN_EMAIL = "nimethdeemantha8@gmail.com";
     const wrapper = document.getElementById("loginWrapper");
@@ -2390,9 +2390,28 @@
     function tShow(msg, error=true){ tm.textContent = msg; tm.className = error ? "error-msg" : "success-msg"; }
     tForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const u = document.getElementById("tu").value.trim().toLowerCase();
+      const u = document.getElementById("tu").value.trim();
       const pw = document.getElementById("tp").value;
-      if (u !== "admin") { tShow("Invalid teacher username or password."); return; }
+      if (u.toLowerCase() !== "admin") {
+        tShow("Checking teacher access...", false);
+        try {
+          const snap = await getDocs(collection(db, "teachers"));
+          let found = null;
+          snap.forEach((item) => {
+            const d = item.data();
+            if (String(d.username || item.id).trim() === u && String(d.password || "") === pw) found = { ...d, username: d.username || item.id };
+          });
+          if (!found || found.active === false) { tShow("Invalid teacher username or password."); return; }
+          const { password, ...safe } = found;
+          localStorage.setItem("bf_teacher", JSON.stringify(safe));
+          tShow("Login successful. Opening teacher dashboard…", false);
+          setTimeout(() => location.href = "teacher.html", 300);
+        } catch(err) {
+          console.error("Teacher account login error:", err);
+          tShow("Invalid teacher username or password.");
+        }
+        return;
+      }
       const btn = tForm.querySelector("button[type=submit]");
       btn.disabled = true; btn.innerHTML = "Checking…";
       tShow("Checking teacher access...", false);
