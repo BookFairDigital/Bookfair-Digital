@@ -62,7 +62,8 @@ function renderBooks(student) {
   const assignedBook = student.assignedBook || student["Assigned Book"] || "";
   const book01Assigned = isBook01(assignedBook);
   const grade6Assigned = isGrade6(assignedBook);
-  bookGrid.innerHTML = (grade6Assigned ? `
+  if (grade6Assigned) {
+    bookGrid.innerHTML = `
     <article class="book-card unlocked">
       <div class="book-cover">
         <img src="assets/grade-06-entrepreneurship.svg" alt="Grade 6 Entrepreneurship and Financial Literacy">
@@ -73,7 +74,10 @@ function renderBooks(student) {
         <h2>ව්‍යවසායකත්වය හා මූල්‍ය සාක්ෂරතාවය</h2>
         <p>Your Grade 6 digital learning space is being prepared. Lessons and activities will appear here soon.</p>
       </div>
-    </article>` : "") + `
+    </article>`;
+    return;
+  }
+  bookGrid.innerHTML = `
     <article class="book-card ${book01Assigned ? "unlocked" : "locked"} book01-card" ${book01Assigned ? 'data-open-book="true"' : ''}>
       <div class="book-cover">
         <img src="assets/accounting.jpg" alt="A/L Accounting">
