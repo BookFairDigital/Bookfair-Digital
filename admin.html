@@ -123,7 +123,7 @@ input,select,textarea{width:auto;height:38px;border-radius:9px;border:1px solid 
 <section class="view" id="view-teachers">
   <div class="topline"><div><div class="eyebrow">TEACHER ONBOARDING</div><h1>Teacher Requests</h1><p class="subtitle">New teachers who requested access. Verify on WhatsApp first, then approve.</p></div><div class="actions"><button class="btn" id="refreshTeachersBtn" type="button">↻ Refresh</button></div></div>
   <div class="panel"><div class="panel-head"><div><div class="panel-title">Access Requests</div><div class="panel-sub" id="teacherReqCount">Loading…</div></div></div>
-    <div class="table-wrap"><table><thead><tr><th>NAME</th><th>SCHOOL</th><th>DISTRICT</th><th>GRADE / SUBJECT</th><th>WHATSAPP</th><th>EMAIL</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody id="teacherReqRows"></tbody></table><div id="teacherReqEmpty" class="empty" style="display:none">No teacher requests yet.</div></div>
+    <div class="table-wrap"><table><thead><tr><th>NAME</th><th>SCHOOL</th><th>DISTRICT</th><th>GRADE / SUBJECT</th><th>WHATSAPP</th><th>EMAIL</th><th>STATUS</th><th>TEACHER LOGIN</th><th>ACTION</th></tr></thead><tbody id="teacherReqRows"></tbody></table><div id="teacherReqEmpty" class="empty" style="display:none">No teacher requests yet.</div></div>
   </div>
 </section>
 
@@ -203,7 +203,7 @@ document.getElementById("adminLogout")?.addEventListener("click",async()=>{
 });
 </script>
 
-<script type="module" src="admin-orders.js?v=20"></script>
+<script type="module" src="admin-orders.js?v=21"></script>
 <script src="google-orders-admin.js?v=2"></script>
 <script type="module" src="admin-management.js?v=1"></script>
 </body>
