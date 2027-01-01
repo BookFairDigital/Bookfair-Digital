@@ -1960,6 +1960,7 @@
             </div>
             <button type="submit" class="login-button">Login <span>→</span></button>
             <button type="button" class="forgot-link" id="teacherForgot">Forgot password?</button>
+            <button type="button" class="forgot-link" id="teacherRequestBtn" style="display:block;margin:6px auto 0">New Teacher? Request Teacher Access →</button>
             <div id="tm" aria-live="polite"></div>
           </form>
           <div class="back-home"><a href="index.html">← Back to BookFair Digital</a></div>
@@ -2344,8 +2345,29 @@
  
 
 
+
+  <div id="teacherRequestModal" style="display:none;position:fixed;inset:0;background:rgba(2,10,20,.78);z-index:10000;overflow:auto;padding:22px 14px">
+    <div style="max-width:520px;margin:0 auto;background:linear-gradient(145deg,#0d2944,#071525);border:1px solid rgba(74,222,128,.25);border-radius:22px;padding:26px;color:#f8fafc;box-shadow:0 28px 70px rgba(0,0,0,.55)">
+      <div style="display:flex;justify-content:space-between;align-items:start;gap:14px">
+        <div><h2 style="margin:0 0 6px;font-size:24px">Request Teacher Access</h2>
+        <p style="margin:0;color:#b9c9da;font-size:14px;line-height:1.6">For real teachers only. Fill this form and send it to us on WhatsApp. We will contact you to verify, then create your teacher login.</p></div>
+        <button type="button" id="teacherRequestClose" style="background:none;border:0;color:#fff;font-size:26px;cursor:pointer;line-height:1">×</button>
+      </div>
+      <form id="teacherRequestForm" style="margin-top:18px;display:grid;gap:13px">
+        <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Full Name<input id="trName" required placeholder="Your full name" style="padding:13px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#fff"></label>
+        <label style="display:grid;gap:6px;font-size:13px;font-weight:700">School Name<input id="trSchool" required placeholder="Your school" style="padding:13px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#fff"></label>
+        <label style="display:grid;gap:6px;font-size:13px;font-weight:700">District<input id="trDistrict" required placeholder="District" style="padding:13px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#fff"></label>
+        <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Grade / Subject You Teach<input id="trSubject" required placeholder="Example: Grade 6 Entrepreneurship" style="padding:13px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#fff"></label>
+        <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Your WhatsApp Number<input id="trWhatsapp" required inputmode="tel" placeholder="07X XXX XXXX" style="padding:13px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#fff"></label>
+        <label style="display:grid;gap:6px;font-size:13px;font-weight:700">Email<input id="trEmail" type="email" placeholder="Your email (optional)" style="padding:13px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#fff"></label>
+        <div id="trMsg" aria-live="polite" style="font-size:13px"></div>
+        <button type="submit" class="login-button" style="width:100%">Send Request on WhatsApp →</button>
+      </form>
+    </div>
+  </div>
+
   <script type="module">
-    import { auth, signInWithEmailAndPassword, signOut, sendPasswordResetEmail } from "./firebase.js";
+    import { auth, db, collection, addDoc, signInWithEmailAndPassword, signOut, sendPasswordResetEmail } from "./firebase.js";
     const ADMIN_UID = "T7hvY5TtBhStIeqBJikJXNEiZrl1";
     const ADMIN_EMAIL = "nimethdeemantha8@gmail.com";
     const wrapper = document.getElementById("loginWrapper");
@@ -2394,6 +2416,35 @@
         console.error("Teacher reset error:", err);
         tShow("Could not send the reset email. Please try again.");
       }
+    });
+
+    const trModal = document.getElementById("teacherRequestModal");
+    document.getElementById("teacherRequestBtn").addEventListener("click", () => { trModal.style.display = "block"; });
+    document.getElementById("teacherRequestClose").addEventListener("click", () => { trModal.style.display = "none"; });
+    trModal.addEventListener("click", (e) => { if (e.target === trModal) trModal.style.display = "none"; });
+    document.getElementById("teacherRequestForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const val = (id) => document.getElementById(id).value.trim();
+      const req = {
+        fullName: val("trName"), school: val("trSchool"), district: val("trDistrict"),
+        subject: val("trSubject"), whatsapp: val("trWhatsapp"), email: val("trEmail"),
+        status: "Pending", createdAt: new Date().toISOString()
+      };
+      const trMsg = document.getElementById("trMsg");
+      trMsg.textContent = "Sending your request…";
+      try { await addDoc(collection(db, "teacherRequests"), req); } catch(err) { console.warn("Teacher request save failed:", err); }
+      const text = [
+        "New Teacher Access Request — BookFair Digital", "",
+        "Name: " + req.fullName,
+        "School: " + req.school,
+        "District: " + req.district,
+        "Grade / Subject: " + req.subject,
+        "WhatsApp: " + req.whatsapp,
+        req.email ? "Email: " + req.email : null, "",
+        "Please verify me and create my teacher login."
+      ].filter(Boolean).join("\n");
+      trMsg.textContent = "Opening WhatsApp… please press Send there to complete your request.";
+      window.open("https://wa.me/94715680746?text=" + encodeURIComponent(text), "_blank");
     });
   </script>
   <!-- Existing student login functionality -->

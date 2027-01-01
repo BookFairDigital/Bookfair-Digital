@@ -2883,6 +2883,62 @@ async function initAdmin() {
     }
   });
 
+
+  /* ===================================================
+     TEACHER ACCESS REQUESTS
+  =================================================== */
+
+  async function loadTeacherRequests() {
+    const rows = $("teacherReqRows");
+    if (!rows) return;
+    try {
+      const snap = await getDocs(collection(db, "teacherRequests"));
+      const list = [];
+      snap.forEach((item) => list.push({ id: item.id, ...item.data() }));
+      list.sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+      if ($("teacherReqCount")) {
+        const pending = list.filter((r) => (r.status || "Pending") === "Pending").length;
+        $("teacherReqCount").textContent = `${list.length} request(s), ${pending} pending verification.`;
+      }
+      if ($("teacherReqEmpty")) $("teacherReqEmpty").style.display = list.length ? "none" : "block";
+      rows.innerHTML = list.map((r) => `
+        <tr>
+          <td>${esc(r.fullName || "")}</td>
+          <td>${esc(r.school || "")}</td>
+          <td>${esc(r.district || "")}</td>
+          <td>${esc(r.subject || "")}</td>
+          <td>${esc(r.whatsapp || "")}</td>
+          <td>${esc(r.email || "")}</td>
+          <td>${esc(r.status || "Pending")}</td>
+          <td style="white-space:nowrap">
+            <button class="btn primary" data-teacher-approve="${esc(r.id)}" type="button">Approve</button>
+            <button class="btn danger" data-teacher-reject="${esc(r.id)}" type="button">Reject</button>
+          </td>
+        </tr>`).join("");
+    } catch (error) {
+      console.error("Teacher requests load error:", error);
+      if ($("teacherReqCount")) $("teacherReqCount").textContent = "Could not load requests. Firestore rules may need the teacherRequests rule.";
+    }
+  }
+
+  document.addEventListener("click", async (event) => {
+    const approve = event.target.closest("[data-teacher-approve]");
+    const reject = event.target.closest("[data-teacher-reject]");
+    const id = approve?.dataset.teacherApprove || reject?.dataset.teacherReject;
+    if (!id) return;
+    const status = approve ? "Approved" : "Rejected";
+    try {
+      await setDoc(doc(db, "teacherRequests", id), { status, updatedAt: new Date().toISOString() }, { merge: true });
+      showToast(`Teacher request ${status.toLowerCase()}.`);
+      await loadTeacherRequests();
+    } catch (error) {
+      console.error("Teacher request update error:", error);
+      showToast("Could not update teacher request.", true);
+    }
+  });
+
+  $("refreshTeachersBtn")?.addEventListener("click", loadTeacherRequests);
+
   /* ===================================================
      INITIAL LOAD
      
@@ -2891,5 +2947,6 @@ async function initAdmin() {
 
   await loadStudents();
   await loadOrders();
+  await loadTeacherRequests();
 
 }

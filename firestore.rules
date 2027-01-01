@@ -91,6 +91,24 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+
+    // =====================================================
+    // TEACHER ACCESS REQUESTS
+    // =====================================================
+
+    match /teacherRequests/{requestId} {
+      allow create: if
+        request.resource.data.fullName is string
+        && request.resource.data.school is string
+        && request.resource.data.district is string
+        && request.resource.data.subject is string
+        && request.resource.data.whatsapp is string
+        && request.resource.data.status == "Pending";
+      allow read: if isAdmin();
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
     // =====================================================
     // DEFAULT DENY
     // =====================================================
