@@ -492,11 +492,11 @@ function renderHeroSlides(books){
   container.innerHTML=
     heroBooks.map((book,index)=>`
       <div class="hero-slide${index===0?" active":""}">
-        <img src="${esc(book.image)}" alt="${esc(bookTitle(book))}">
+        <img src="${escapeHtml(book.image)}" alt="${escapeHtml(bookTitle(book))}">
       </div>`).join("")+
     `<div class="hero-dots">`+
     heroBooks.map((book,index)=>`
-        <button class="hero-dot${index===0?" active":""}" data-slide="${index}" aria-label="${esc(bookTitle(book))}"></button>`).join("")+
+        <button class="hero-dot${index===0?" active":""}" data-slide="${index}" aria-label="${escapeHtml(bookTitle(book))}"></button>`).join("")+
     `</div>`;
 
   container.querySelectorAll(".hero-dot").forEach((dot,index)=>
